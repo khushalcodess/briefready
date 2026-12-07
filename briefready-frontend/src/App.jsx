@@ -3,12 +3,19 @@ import { analyze } from "./api/client";
 import InputPanel from "./components/InputPanel";
 import OriginalText from "./components/OriginalText";
 import ReviewItems from "./components/ReviewItems";
+import VagueTerms from "./components/VagueTerms";
 import BriefEditor from "./components/BriefEditor";
 import Checklist from "./components/Checklist";
 import Questions from "./components/Questions";
 import Warnings from "./components/Warnings";
-import VagueTerms from "./components/VagueTerms";
+import ThemeToggle from "./components/ThemeToggle";
 import "./App.css";
+
+const STEPS = [
+  { n: "1", t: "Paste", d: "Paste one vague client request." },
+  { n: "2", t: "Review", d: "See what is Confirmed, Unclear or Missing, with exact quotes." },
+  { n: "3", t: "Copy", d: "Edit the draft brief and copy the client questions." },
+];
 
 export default function App() {
   const [text, setText] = useState("");
@@ -23,7 +30,7 @@ export default function App() {
     try {
       const data = await analyze(text);
       setResult(data);
-      setRunId((n) => n + 1); // naye result par brief editor reset ho
+      setRunId((n) => n + 1);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -31,37 +38,83 @@ export default function App() {
     }
   }
 
+  const s = result?.summary;
+
   return (
-    <main className="container">
-      <h1>BriefReady</h1>
-      <p className="muted">
-        Vague project request paste karo, draft brief pao. Assumptions kabhi facts nahi banenge.
-      </p>
-
-      <InputPanel text={text} setText={setText} onAnalyse={onAnalyse} loading={loading} />
-      {error && <p className="error">{error}</p>}
-
-      {result && (
-        <>
-          <Warnings warnings={result.warnings} mode={result.mode} />
-          <div className="split">
-            <OriginalText
-              text={result.original_text}
-              items={result.items}
-              vagueTerms={result.vague_terms}
-            />
-            <ReviewItems items={result.items} summary={result.summary} />
+    <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <span className="logo">B</span>
+            <span>BriefReady</span>
           </div>
-          <VagueTerms terms={result.vague_terms} />
-          <BriefEditor key={runId} sections={result.brief} />
-          <Checklist items={result.checklist} />
-          <Questions questions={result.questions} />
-        </>
-      )}
+          <ThemeToggle />
+        </div>
+      </header>
 
-      <footer className="muted">
-        Privacy: tumhari request store ya log nahi hoti. Analysis ke liye ek AI service ko bheji jati hai.
+      <main className="container">
+        <section className="hero">
+          <span className="badge">Project brief review</span>
+          <h1>Turn a vague client request into a clear brief</h1>
+          <p>
+            Paste one request. BriefReady separates what is confirmed from what is unclear or
+            missing, quotes the client's exact words, and never treats an assumption as a fact.
+          </p>
+        </section>
+
+        <InputPanel text={text} setText={setText} onAnalyse={onAnalyse} loading={loading} />
+        {error && <p className="error">{error}</p>}
+
+        {!result && !loading && (
+          <section className="steps">
+            {STEPS.map((x) => (
+              <div className="step" key={x.n}>
+                <span className="step-n">{x.n}</span>
+                <div>
+                  <strong>{x.t}</strong>
+                  <p>{x.d}</p>
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {result && (
+          <>
+            <Warnings warnings={result.warnings} mode={result.mode} />
+
+            {s && (
+              <section className="stats">
+                <div className="stat confirmed"><b>{s.confirmed}</b><span>Confirmed</span></div>
+                <div className="stat unclear"><b>{s.unclear}</b><span>Unclear</span></div>
+                <div className="stat missing"><b>{s.missing}</b><span>Missing</span></div>
+              </section>
+            )}
+
+            <div className="split">
+              <OriginalText
+                text={result.original_text}
+                items={result.items}
+                vagueTerms={result.vague_terms}
+              />
+              <ReviewItems items={result.items} summary={null} />
+            </div>
+
+            <VagueTerms terms={result.vague_terms} />
+            <BriefEditor key={runId} sections={result.brief} />
+
+            <div className="split">
+              <Checklist items={result.checklist} />
+              <Questions questions={result.questions} />
+            </div>
+          </>
+        )}
+      </main>
+
+      <footer className="footer">
+        Privacy: your request is not stored or logged. It is sent to an AI service only to
+        generate the analysis.
       </footer>
-    </main>
+    </>
   );
 }
