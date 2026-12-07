@@ -17,4 +17,4 @@ services:
       - key: LLM_MODEL
         sync: false
       - key: ALLOWED_ORIGINS
-        value: "*"
+        value: https://briefready-sooty.vercel.app,http://localhost:5173
