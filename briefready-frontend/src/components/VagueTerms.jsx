@@ -1,7 +1,6 @@
 export default function VagueTerms({ terms }) {
   if (!terms?.length) return null;
 
-  // Same word bar-bar aaye to ek hi baar dikhao
   const seen = new Set();
   const unique = terms.filter((t) => {
     const k = String(t.term).toLowerCase();
@@ -12,16 +11,22 @@ export default function VagueTerms({ terms }) {
 
   return (
     <section className="card">
-      <h2>Vague words jo clear karne hain</h2>
+      <div className="card-title">
+        <span className="num alt">!</span>
+        <div>
+          <h2>Vague words to clarify</h2>
+          <p className="sub">These words mean different things to different people.</p>
+        </div>
+      </div>
       <ul className="items">
         {unique.map((t, i) => (
           <li key={i}>
             <span>
               <mark className="hl vague">{t.term}</mark>{" "}
-              <small className="muted">({t.category})</small>
+              <small>{t.category}</small>
             </span>
-            {t.why && <small>{t.why}</small>}
-            {t.question && <small className="muted">Poochho: {t.question}</small>}
+            {t.why && <span className="why">{t.why}</span>}
+            {t.question && <small>Ask: {t.question}</small>}
           </li>
         ))}
       </ul>

@@ -57,8 +57,8 @@ export default function App() {
           <span className="badge">Project brief review</span>
           <h1>Turn a vague client request into a clear brief</h1>
           <p>
-            Paste one request. BriefReady separates what is confirmed from what is unclear or
-            missing, quotes the client's exact words, and never treats an assumption as a fact.
+            BriefReady separates what is confirmed from what is unclear or missing, quotes the
+            client's exact words, and never treats an assumption as a fact.
           </p>
         </section>
 
@@ -69,7 +69,7 @@ export default function App() {
           <section className="steps">
             {STEPS.map((x) => (
               <div className="step" key={x.n}>
-                <span className="step-n">{x.n}</span>
+                <span className="num">{x.n}</span>
                 <div>
                   <strong>{x.t}</strong>
                   <p>{x.d}</p>
@@ -91,16 +91,20 @@ export default function App() {
               </section>
             )}
 
-            <div className="split">
-              <OriginalText
-                text={result.original_text}
-                items={result.items}
-                vagueTerms={result.vague_terms}
-              />
-              <ReviewItems items={result.items} summary={null} />
+            <div className="workspace">
+              <div className="col">
+                <OriginalText
+                  text={result.original_text}
+                  items={result.items}
+                  vagueTerms={result.vague_terms}
+                />
+                <VagueTerms terms={result.vague_terms} />
+              </div>
+              <div className="col">
+                <ReviewItems items={result.items} />
+              </div>
             </div>
 
-            <VagueTerms terms={result.vague_terms} />
             <BriefEditor key={runId} sections={result.brief} />
 
             <div className="split">

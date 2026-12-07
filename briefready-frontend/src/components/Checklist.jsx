@@ -10,16 +10,25 @@ export default function Checklist({ items }) {
   return (
     <section className="card">
       <div className="head">
-        <h2>4. Deliverables checklist</h2>
+        <div className="card-title">
+          <span className="num">5</span>
+          <div>
+            <h2>Deliverables checklist</h2>
+            <p className="sub">What the work should include.</p>
+          </div>
+        </div>
         <CopyButton text={text} label="Copy checklist" />
       </div>
       <ul className="items">
         {items.map((c, i) => (
           <li key={i}>
-            <span>
-              ☐ {c.text} {c.status && <small className="muted">({c.status})</small>}
+            <span className="check">
+              <span className="box" />
+              <span>
+                {c.text} {c.status && <small>({c.status})</small>}
+              </span>
             </span>
-            {c.quote && <blockquote>"{c.quote}"</blockquote>}
+            {c.quote && <blockquote>{c.quote}</blockquote>}
           </li>
         ))}
       </ul>

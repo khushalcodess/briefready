@@ -6,11 +6,11 @@ export default function Warnings({ warnings, mode }) {
     <div className="notice">
       {mode === "rules_only" && (
         <p>
-          <strong>Rules-only mode:</strong> AI use nahi hua, isliye result basic hai.
+          <strong>Basic mode:</strong> the AI service was not used, so the result is based on rules only.
         </p>
       )}
       {list.map((w, i) => (
-        <p key={i}>⚠ {w}</p>
+        <p key={i}>{w}</p>
       ))}
     </div>
   );

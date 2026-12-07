@@ -22,12 +22,18 @@ export default function OriginalText({ text, items, vagueTerms }) {
 
   return (
     <section className="card">
-      <h2>Original request</h2>
-      <p className="legend">
+      <div className="card-title">
+        <span className="num">2</span>
+        <div>
+          <h2>Original request</h2>
+          <p className="sub">Highlighted words are linked to the review. Hover for details.</p>
+        </div>
+      </div>
+      <div className="legend">
         <mark className="hl confirmed">Confirmed</mark>
         <mark className="hl unclear">Unclear</mark>
         <mark className="hl vague">Vague word</mark>
-      </p>
+      </div>
       <p className="original">
         {segments.map((s, i) =>
           s.kind ? (

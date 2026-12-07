@@ -1,28 +1,35 @@
 const LABELS = ["Confirmed", "Unclear", "Missing"];
 
-export default function ReviewItems({ items, summary }) {
+export default function ReviewItems({ items }) {
   return (
     <section className="card">
-      <h2>2. Review</h2>
-      {summary && (
-        <p className="muted">
-          Confirmed: {summary.confirmed} | Unclear: {summary.unclear} | Missing: {summary.missing}
-        </p>
-      )}
+      <div className="card-title">
+        <span className="num">3</span>
+        <div>
+          <h2>Review</h2>
+          <p className="sub">Every point is labelled. Confirmed points always carry a verified quote.</p>
+        </div>
+      </div>
       {LABELS.map((label) => {
         const group = items.filter((i) => i.label === label);
         if (!group.length) return null;
+        const cls = label.toLowerCase();
         return (
-          <div key={label}>
-            <h3 className={`tag ${label.toLowerCase()}`}>{label} ({group.length})</h3>
-            <ul className="items">
+          <div key={label} className="group">
+            <h3>
+              <span className={`tag ${cls}`}>{label}</span>
+              <span className="count">{group.length}</span>
+            </h3>
+            <ul className="review-list">
               {group.map((it) => (
-                <li key={it.id}>
+                <li key={it.id} className={`review-item ${cls}`}>
                   <strong>{it.statement}</strong>
-                  {it.quote && <blockquote>"{it.quote}"</blockquote>}
+                  {it.quote && <blockquote>{it.quote}</blockquote>}
                   {it.reason && <small>{it.reason}</small>}
                   {it.downgraded && (
-                    <small className="warn">Quote verify nahi hua, isliye Unclear kiya gaya.</small>
+                    <small className="warn">
+                      Quote could not be verified, so this was moved to Unclear.
+                    </small>
                   )}
                 </li>
               ))}

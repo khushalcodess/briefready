@@ -21,7 +21,7 @@ export default function InputPanel({ text, setText, onAnalyse, loading }) {
         idx.current += 1;
       }
     } catch {
-      /* example na mile to chup-chaap ignore */
+      /* ignore */
     } finally {
       setExLoading(false);
     }
@@ -30,18 +30,24 @@ export default function InputPanel({ text, setText, onAnalyse, loading }) {
   const tooShort = text.trim().length < 10;
 
   return (
-    <section className="card">
-      <h2>1. Client ka request paste karo</h2>
+    <section className="card input-card">
+      <div className="card-title">
+        <span className="num">1</span>
+        <div>
+          <h2>Client request</h2>
+          <p className="sub">Paste the message exactly as you received it (10 to 4000 characters).</p>
+        </div>
+      </div>
       <textarea
         rows={6}
         maxLength={4000}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder='Jaise: "Build a modern website quickly"'
+        placeholder="Example: Build a modern website quickly"
       />
       <div className="row">
         <button onClick={onAnalyse} disabled={loading || tooShort}>
-          {loading ? "Analyse ho raha hai..." : "Analyse"}
+          {loading ? "Analysing..." : "Analyse request"}
         </button>
         <button className="secondary" onClick={tryExample} disabled={loading || exLoading}>
           Try an example
@@ -49,11 +55,11 @@ export default function InputPanel({ text, setText, onAnalyse, loading }) {
         <button className="secondary" onClick={() => setText("")} disabled={loading || !text}>
           Clear
         </button>
-        <span className="muted">{text.length}/4000</span>
+        <span className="muted counter">{text.length} / 4000</span>
       </div>
       {loading && (
         <p className="notice">
-          Server wake up ho raha hai, pehli baar 30-60 sec lag sakte hain...
+          Please wait. If the server was idle, the first request can take up to a minute.
         </p>
       )}
     </section>

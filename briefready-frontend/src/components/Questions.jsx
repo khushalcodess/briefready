@@ -8,8 +8,14 @@ export default function Questions({ questions }) {
   return (
     <section className="card">
       <div className="head">
-        <h2>5. Client se poochne wale sawaal</h2>
-        <CopyButton text={all} label="Copy all questions" />
+        <div className="card-title">
+          <span className="num">6</span>
+          <div>
+            <h2>Questions for the client</h2>
+            <p className="sub">Ordered by impact. Copy and send.</p>
+          </div>
+        </div>
+        <CopyButton text={all} label="Copy all" />
       </div>
       <ul className="items">
         {questions.map((q, i) => (
@@ -21,7 +27,7 @@ export default function Questions({ questions }) {
               </span>
               <CopyButton text={q.question} />
             </div>
-            {q.quote && <blockquote>"{q.quote}"</blockquote>}
+            {q.quote && <blockquote>{q.quote}</blockquote>}
           </li>
         ))}
       </ul>
