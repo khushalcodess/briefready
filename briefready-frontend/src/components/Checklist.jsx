@@ -3,9 +3,7 @@ import CopyButton from "./CopyButton";
 export default function Checklist({ items }) {
   if (!items?.length) return null;
 
-  const text = items
-    .map((c) => `- [ ] ${c.text}${c.status ? ` (${c.status})` : ""}`)
-    .join("\n");
+  const text = items.map((c) => `- [ ] ${c.text}`).join("\n");
 
   return (
     <section className="card">
@@ -25,7 +23,7 @@ export default function Checklist({ items }) {
             <span className="check">
               <span className="box" />
               <span>
-                {c.text} {c.status && <small>({c.status})</small>}
+                {c.text} {c.status === "confirmed" && <small>(confirmed)</small>}
               </span>
             </span>
             {c.quote && <blockquote>{c.quote}</blockquote>}
