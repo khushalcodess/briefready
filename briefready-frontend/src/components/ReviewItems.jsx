@@ -1,8 +1,11 @@
 const LABELS = ["Confirmed", "Unclear", "Missing"];
 
-export default function ReviewItems({ items }) {
+export default function ReviewItems({ items, filter, setFilter }) {
+  const count = (l) => items.filter((i) => i.label === l).length;
+  const visible = filter === "All" ? LABELS : [filter];
+
   return (
-    <section className="card">
+    <section className="card" id="review">
       <div className="card-title">
         <span className="num">3</span>
         <div>
@@ -10,7 +13,22 @@ export default function ReviewItems({ items }) {
           <p className="sub">Every point is labelled. Confirmed points always carry a verified quote.</p>
         </div>
       </div>
-      {LABELS.map((label) => {
+
+      <div className="filters" role="tablist">
+        {["All", ...LABELS].map((f) => (
+          <button
+            key={f}
+            role="tab"
+            aria-selected={filter === f}
+            className={`chip ${filter === f ? "active" : ""}`}
+            onClick={() => setFilter(f)}
+          >
+            {f} ({f === "All" ? items.length : count(f)})
+          </button>
+        ))}
+      </div>
+
+      {visible.map((label) => {
         const group = items.filter((i) => i.label === label);
         if (!group.length) return null;
         const cls = label.toLowerCase();

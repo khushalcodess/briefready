@@ -9,6 +9,7 @@ import Checklist from "./components/Checklist";
 import Questions from "./components/Questions";
 import Warnings from "./components/Warnings";
 import ThemeToggle from "./components/ThemeToggle";
+import ReadinessPanel from "./components/ReadinessPanel";
 import "./App.css";
 
 const STEPS = [
@@ -23,6 +24,7 @@ export default function App() {
   const [runId, setRunId] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("All");
 
   async function onAnalyse() {
     setLoading(true);
@@ -30,13 +32,14 @@ export default function App() {
     try {
       const data = await analyze(text);
       setResult(data);
+      setFilter("All");
       setRunId((n) => n + 1);
     } catch (e) {
       setError(e.message);
     } finally {
       setLoading(false);
     }
-  }
+  } 
 
   const s = result?.summary;
 
@@ -83,13 +86,30 @@ export default function App() {
           <>
             <Warnings warnings={result.warnings} mode={result.mode} />
 
-            {s && (
-              <section className="stats">
-                <div className="stat confirmed"><b>{s.confirmed}</b><span>Confirmed</span></div>
-                <div className="stat unclear"><b>{s.unclear}</b><span>Unclear</span></div>
-                <div className="stat missing"><b>{s.missing}</b><span>Missing</span></div>
-              </section>
-            )}
+          {s && (
+  <section className="stats">
+    {[
+      ["Confirmed", s.confirmed],
+      ["Unclear", s.unclear],
+      ["Missing", s.missing],
+    ].map(([label, n]) => (
+      <div
+        key={label}
+        role="button"
+        tabIndex={0}
+        className={`stat ${label.toLowerCase()} ${filter === label ? "on" : ""}`}
+        onClick={() => setFilter(label)}
+        onKeyDown={(e) => e.key === "Enter" && setFilter(label)}
+        title={`Show only ${label} points`}
+      >
+        <b>{n}</b>
+        <span>{label}</span>
+      </div>
+    ))}
+  </section>
+)}
+
+<ReadinessPanel items={result.items} />
 
             <div className="workspace">
               <div className="col">
@@ -101,7 +121,7 @@ export default function App() {
                 <VagueTerms terms={result.vague_terms} />
               </div>
               <div className="col">
-                <ReviewItems items={result.items} />
+              <ReviewItems items={result.items} filter={filter} setFilter={setFilter} />
               </div>
             </div>
 
