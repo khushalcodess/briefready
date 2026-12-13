@@ -16,8 +16,8 @@ async function request(path, options) {
     clearTimeout(timer);
   }
   if (!res.ok) {
-    if (res.status === 429) {
-      throw new Error("Bahut zyada requests ho gayi. 1 minute baad try karo.");
+        if (res.status === 404) {
+      throw new Error("This feature is not available right now. Please refresh and try again.");
     }
     let detail = "";
     try {
