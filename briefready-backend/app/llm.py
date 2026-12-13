@@ -48,7 +48,7 @@ RULES
 4. Each item has these fields:
    - "label": "Confirmed", "Unclear" or "Missing"
    - "category": one of deliverable, feature, scope, style, content, deadline, budget, responsibility, done_criteria, constraint, other
-   - "statement": a short plain-English point (max 25 words) that says only what the quote says
+   - "statement": a short plain-English point (max 25 words) that says only what the request says. If the request says who or what it is for (for example "my shop" or "college fest"), include that in the statement
    - "quote": for Confirmed and Unclear, an EXACT substring copied character for character from the request (a few words). For Missing it must be null.
    - "reason": one short sentence explaining the label
    - "question": for Unclear and Missing, one short question to ask the client. For Confirmed use null.

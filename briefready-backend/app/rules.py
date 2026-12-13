@@ -4,7 +4,7 @@
 2. A decision checklist (finds important decisions the request does not settle).
 """
 import re
-from typing import Optional
+from typing import Optional 
 from .schemas import VagueTerm
 
 
@@ -36,7 +36,7 @@ VAGUE_RULES = [
      'You wrote "{term}". Which specific features of that product do you want?'),
     (_w(r"you know what (?:i|we) (?:like|mean|want)"), "other", "The requirement is assumed to be known.",
      'Please describe what you have in mind, because I cannot assume it.'),
-    (_w(r"etc\.?|and so on|and more|something like (?:that|this)"), "scope", "An open-ended list with no stated limit.",
+    (_w(r"etc\.?|and so on|and more(?!\s+\w)|something like (?:that|this)"), "scope", "An open-ended list with no stated limit.",
      'You wrote "{term}". What else is included? Please list everything you need.'),
     (_w(r"jaldi(?:\s+se)?|turant|foran"), "deadline", "A Hinglish time word with no actual date.",
      'You wrote "{term}". What is the exact date, or how many days do you have in mind?'),
