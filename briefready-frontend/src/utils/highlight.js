@@ -16,9 +16,18 @@ export function buildSegments(text, ranges) {
   for (const r of valid) {
     if (r.start < pos) continue; // overlap ho to skip
     if (r.start > pos) segments.push({ text: text.slice(pos, r.start) });
-    segments.push({ text: text.slice(r.start, r.end), kind: r.kind, title: r.title });
+    segments.push({
+      text: text.slice(r.start, r.end),
+      kind: r.kind,
+      title: r.title,
+      id: r.id,
+    });
     pos = r.end;
   }
   if (pos < text.length) segments.push({ text: text.slice(pos) });
   return segments;
+}
+
+export function hasSpan(it) {
+  return Number.isInteger(it.start) && Number.isInteger(it.end) && it.end > it.start;
 }

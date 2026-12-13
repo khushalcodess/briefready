@@ -25,6 +25,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("All");
+  const [activeId, setActiveId] = useState(null);
 
   async function onAnalyse() {
     setLoading(true);
@@ -33,6 +34,7 @@ export default function App() {
       const data = await analyze(text);
       setResult(data);
       setFilter("All");
+      setActiveId(null);
       setRunId((n) => n + 1);
     } catch (e) {
       setError(e.message);
@@ -115,13 +117,20 @@ export default function App() {
               <div className="col">
                 <OriginalText
                   text={result.original_text}
-                  items={result.items}
-                  vagueTerms={result.vague_terms}
-                />
+                   items={result.items}
+                   vagueTerms={result.vague_terms}
+                   activeId={activeId}
+                  />
                 <VagueTerms terms={result.vague_terms} />
               </div>
               <div className="col">
-              <ReviewItems items={result.items} filter={filter} setFilter={setFilter} />
+             <ReviewItems
+                items={result.items}
+                filter={filter}
+                setFilter={setFilter}
+                activeId={activeId}
+                setActiveId={setActiveId}
+                />
               </div>
             </div>
 

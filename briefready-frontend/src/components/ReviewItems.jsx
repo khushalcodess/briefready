@@ -1,8 +1,19 @@
+import { hasSpan } from "../utils/highlight";
+
 const LABELS = ["Confirmed", "Unclear", "Missing"];
 
-export default function ReviewItems({ items, filter, setFilter }) {
+function notFound(it) {
+  if (it.label === "Missing") return false;
+  return Boolean(it.downgraded) || Boolean(it.quote && !hasSpan(it));
+}
+
+export default function ReviewItems({ items, filter, setFilter, activeId, setActiveId }) {
   const count = (l) => items.filter((i) => i.label === l).length;
   const visible = filter === "All" ? LABELS : [filter];
+
+  const withQuote = items.filter((i) => i.label !== "Missing" && (i.quote || i.downgraded));
+  const verified = withQuote.filter((i) => i.quote && hasSpan(i) && !i.downgraded).length;
+  const flagged = withQuote.length - verified;
 
   return (
     <section className="card" id="review">
@@ -13,6 +24,13 @@ export default function ReviewItems({ items, filter, setFilter }) {
           <p className="sub">Every point is labelled. Confirmed points always carry a verified quote.</p>
         </div>
       </div>
+
+      {withQuote.length > 0 && (
+        <p className={`verify-line ${flagged ? "bad" : "ok"}`}>
+          {verified} of {withQuote.length} quotes were found word for word in the request.
+          {flagged > 0 && ` ${flagged} could not be verified and ${flagged === 1 ? "is" : "are"} flagged below.`}
+        </p>
+      )}
 
       <div className="filters" role="tablist">
         {["All", ...LABELS].map((f) => (
@@ -40,14 +58,28 @@ export default function ReviewItems({ items, filter, setFilter }) {
             </h3>
             <ul className="review-list">
               {group.map((it) => (
-                <li key={it.id} className={`review-item ${cls}`}>
+                <li
+                  key={it.id}
+                  className={`review-item ${cls} ${activeId === it.id ? "selected" : ""}`}
+                >
                   <strong>{it.statement}</strong>
                   {it.quote && <blockquote>{it.quote}</blockquote>}
                   {it.reason && <small>{it.reason}</small>}
-                  {it.downgraded && (
-                    <small className="warn">
-                      Quote could not be verified, so this was moved to Unclear.
-                    </small>
+
+                  {notFound(it) && (
+                    <span className="nf">
+                      Not found in request
+                      {it.downgraded ? ": moved from Confirmed to Unclear" : ""}
+                    </span>
+                  )}
+
+                  {it.quote && hasSpan(it) && (
+                    <button
+                      className="secondary small show-btn"
+                      onClick={() => setActiveId(it.id)}
+                    >
+                      Show in request
+                    </button>
                   )}
                 </li>
               ))}
