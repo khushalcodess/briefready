@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CopyButton from "./CopyButton";
 
 const TBC = "To be confirmed";
@@ -7,13 +7,22 @@ export default function BriefEditor({ sections }) {
   const [values, setValues] = useState(() =>
     Object.fromEntries(sections.map((s) => [s.key, s.value || TBC]))
   );
+  const applied = useRef(new Set());
+
+  // Reply se confirm hui sections ki value ek baar apply karo (user ki edits ko na chhede)
+  useEffect(() => {
+    const fresh = sections.filter((s) => s.fromReply && !applied.current.has(s.key));
+    if (!fresh.length) return;
+    fresh.forEach((s) => applied.current.add(s.key));
+    setValues((prev) => ({ ...prev, ...Object.fromEntries(fresh.map((s) => [s.key, s.value])) }));
+  }, [sections]);
 
   const fullText = sections
     .map((s) => `${s.title}\n${values[s.key]?.trim() || TBC}`)
     .join("\n\n");
 
   return (
-    <section className="card">
+    <section className="card" id="brief">
       <div className="head">
         <div className="card-title">
           <span className="num">4</span>
@@ -34,16 +43,19 @@ export default function BriefEditor({ sections }) {
               <label>
                 <strong>{s.title}</strong>
                 <span className={`tag ${tbc ? "unclear" : "confirmed"}`}>
-                  {tbc ? "To be confirmed" : "Confirmed"}
+                  {tbc ? "To be confirmed" : s.fromReply ? "Confirmed by client reply" : "Confirmed"}
                 </span>
               </label>
               <textarea
                 rows={3}
-                value={values[s.key]}
+                value={values[s.key] ?? ""}
                 onChange={(e) => setValues({ ...values, [s.key]: e.target.value })}
               />
               {s.quotes?.length > 0 && (
-                <small>Source: {s.quotes.map((q) => `"${q}"`).join(", ")}</small>
+                <small>
+                  {s.fromReply ? "Source (client reply): " : "Source: "}
+                  {s.quotes.map((q) => `"${q}"`).join(", ")}
+                </small>
               )}
             </div>
           );

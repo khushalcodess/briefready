@@ -3,13 +3,14 @@ import { analyze } from "./api/client";
 import InputPanel from "./components/InputPanel";
 import OriginalText from "./components/OriginalText";
 import ReviewItems from "./components/ReviewItems";
+import ReadinessPanel from "./components/ReadinessPanel";
 import VagueTerms from "./components/VagueTerms";
 import BriefEditor from "./components/BriefEditor";
 import Checklist from "./components/Checklist";
 import Questions from "./components/Questions";
+import ReplyPanel from "./components/ReplyPanel";
 import Warnings from "./components/Warnings";
 import ThemeToggle from "./components/ThemeToggle";
-import ReadinessPanel from "./components/ReadinessPanel";
 import "./App.css";
 
 const STEPS = [
@@ -21,6 +22,8 @@ const STEPS = [
 export default function App() {
   const [text, setText] = useState("");
   const [result, setResult] = useState(null);
+  const [brief, setBrief] = useState([]);
+  const [checklist, setChecklist] = useState([]);
   const [runId, setRunId] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -28,11 +31,14 @@ export default function App() {
   const [activeId, setActiveId] = useState(null);
 
   async function onAnalyse() {
+    if (loading) return;
     setLoading(true);
     setError("");
     try {
       const data = await analyze(text);
       setResult(data);
+      setBrief(data.brief || []);
+      setChecklist(data.checklist || []);
       setFilter("All");
       setActiveId(null);
       setRunId((n) => n + 1);
@@ -41,7 +47,29 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  } 
+  }
+
+  function applyUpdates(updates) {
+    const titleOf = (key) => brief.find((s) => s.key === key)?.title;
+    setBrief((b) =>
+      b.map((s) => {
+        const u = updates.find((x) => x.key === s.key);
+        return u ? { ...s, value: u.value, status: "confirmed", quotes: [u.quote], fromReply: true } : s;
+      })
+    );
+    setChecklist((c) =>
+      c.map((item) => {
+        const u = updates.find((x) => {
+          const t = titleOf(x.key);
+          return t && String(item.text).startsWith(`${t}:`);
+        });
+        return u
+          ? { ...item, text: `${titleOf(u.key)}: ${u.value}`, status: "confirmed", quote: u.quote }
+          : item;
+      })
+    );
+    setTimeout(() => document.getElementById("brief")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
 
   const s = result?.summary;
 
@@ -88,58 +116,56 @@ export default function App() {
           <>
             <Warnings warnings={result.warnings} mode={result.mode} />
 
-          {s && (
-  <section className="stats">
-    {[
-      ["Confirmed", s.confirmed],
-      ["Unclear", s.unclear],
-      ["Missing", s.missing],
-    ].map(([label, n]) => (
-      <div
-        key={label}
-        role="button"
-        tabIndex={0}
-        className={`stat ${label.toLowerCase()} ${filter === label ? "on" : ""}`}
-        onClick={() => setFilter(label)}
-        onKeyDown={(e) => e.key === "Enter" && setFilter(label)}
-        title={`Show only ${label} points`}
-      >
-        <b>{n}</b>
-        <span>{label}</span>
-      </div>
-    ))}
-  </section>
-)}
+            {s && (
+              <section className="stats">
+                {[["Confirmed", s.confirmed], ["Unclear", s.unclear], ["Missing", s.missing]].map(([label, n]) => (
+                  <div
+                    key={label}
+                    role="button"
+                    tabIndex={0}
+                    className={`stat ${label.toLowerCase()} ${filter === label ? "on" : ""}`}
+                    onClick={() => setFilter(label)}
+                    onKeyDown={(e) => e.key === "Enter" && setFilter(label)}
+                    title={`Show only ${label} points`}
+                  >
+                    <b>{n}</b>
+                    <span>{label}</span>
+                  </div>
+                ))}
+              </section>
+            )}
 
-<ReadinessPanel items={result.items} />
+            <ReadinessPanel items={result.items} />
 
             <div className="workspace">
               <div className="col">
                 <OriginalText
                   text={result.original_text}
-                   items={result.items}
-                   vagueTerms={result.vague_terms}
-                   activeId={activeId}
-                  />
+                  items={result.items}
+                  vagueTerms={result.vague_terms}
+                  activeId={activeId}
+                />
                 <VagueTerms terms={result.vague_terms} />
               </div>
               <div className="col">
-             <ReviewItems
-                items={result.items}
-                filter={filter}
-                setFilter={setFilter}
-                activeId={activeId}
-                setActiveId={setActiveId}
+                <ReviewItems
+                  items={result.items}
+                  filter={filter}
+                  setFilter={setFilter}
+                  activeId={activeId}
+                  setActiveId={setActiveId}
                 />
               </div>
             </div>
 
-            <BriefEditor key={runId} sections={result.brief} />
+            <BriefEditor key={runId} sections={brief} />
 
             <div className="split">
-              <Checklist items={result.checklist} />
+              <Checklist items={checklist} />
               <Questions questions={result.questions} />
             </div>
+
+            <ReplyPanel key={runId} brief={brief} onApply={applyUpdates} />
           </>
         )}
       </main>

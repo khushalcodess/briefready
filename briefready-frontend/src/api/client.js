@@ -38,3 +38,10 @@ export const analyze = (text) =>
   });
 
 export const getExamples = () => request("/examples");
+
+export const sendReply = (payload) =>
+  request("/reply", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });

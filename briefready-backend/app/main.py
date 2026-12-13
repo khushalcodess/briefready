@@ -67,3 +67,6 @@ async def analyze_endpoint(body: AnalyzeRequest, request: Request):
     if not body.text.strip():
         raise HTTPException(status_code=422, detail="Please paste a project request.")
     return await analyze(body.text, get_llm_fn())
+
+from app.reply import router as reply_router
+app.include_router(reply_router)
