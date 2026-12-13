@@ -238,3 +238,4 @@ button.chip:hover:not(:disabled) { background: var(--surface-2); }
 button.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
 @media (max-width: 860px) { .decision-grid { grid-template-columns: repeat(2, 1fr); } }
+.copy-row { margin: 0 0 12px; }
