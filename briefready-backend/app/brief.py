@@ -31,7 +31,7 @@ FEATURE_QUESTION = {
     "website": "Which features must the website have (for example contact form, gallery, login, payments)?",
     "app": "Which features must the app have (for example login, payments, notifications, search)?",
 }
-FEATURE_WORDS = re.compile(r"feature|functionalit|conversation flow", re.IGNORECASE)
+FEATURE_WORDS = re.compile(r"feature|functionalit|conversation flow|be able to do", re.IGNORECASE)
 
 
 def deliverable_kind(items: list[Item]):
@@ -106,11 +106,15 @@ def build_questions(items: list[Item], vague: list[VagueTerm], limit: int = 8) -
     raw = [t for t in raw if not (t[2] and asked_features)]
 
     raw.sort(key=lambda t: t[0])
-    seen, out = set(), []
+    seen, out, feature_asked = set(), [], False
     for rank, q, _ in raw:
         k = q.question.lower()
         if k in seen:
             continue
+        if FEATURE_WORDS.search(q.question):   # keep only one features-style question
+            if feature_asked:
+                continue
+            feature_asked = True
         seen.add(k)
         q.priority = "High" if rank <= 1 else "Medium" if rank <= 3 else "Low"
         out.append(q)

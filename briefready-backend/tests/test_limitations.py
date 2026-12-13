@@ -50,3 +50,12 @@ def test_mixed_deliverables_keep_the_old_behaviour():
              mk("Missing", "feature", "The required features are not stated.", None, QUESTION_TEMPLATE["feature"])]
     assert deliverable_kind(items) is None
     assert any(q.question == QUESTION_TEMPLATE["feature"] for q in build_questions(items, []))
+    
+def test_only_one_feature_style_question():
+    items = [mk("Confirmed", "deliverable", "A chatbot is to be built.", "chatbot"),
+             mk("Missing", "scope", "The chatbot functions are not stated.", None,
+                "What functionalities and platforms should the chatbot support?"),
+             mk("Missing", "feature", "The required features are not stated.", None,
+                "What specific features do you need?")]
+    qs = [q.question for q in build_questions(items, [])]
+    assert len([q for q in qs if "functionalit" in q or "feature" in q.lower()]) == 1
